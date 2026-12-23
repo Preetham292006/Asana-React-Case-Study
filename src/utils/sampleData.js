@@ -54,3 +54,16 @@ export function formatDate(date) {
   if (!date) return 'No deadline'
   return new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
+
+export function toText(value, fallback = '') {
+  if (value == null || value === '') return fallback
+  return typeof value === 'string' ? value : String(value)
+}
+
+export function normalizeSearch(value) {
+  return toText(value).trim().toLowerCase()
+}
+
+export function matchesSearch(value, query) {
+  return normalizeSearch(value).includes(normalizeSearch(query))
+}

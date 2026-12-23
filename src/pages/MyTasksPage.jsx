@@ -3,7 +3,7 @@ import { CalendarDays, ListFilter, Plus } from 'lucide-react'
 import TaskCard from '../components/TaskCard.jsx'
 import useWorkspace from '../hooks/useWorkspace.js'
 import useTasksContext from '../hooks/useTasksContext.js'
-import { teamMembers } from '../utils/sampleData.js'
+import { matchesSearch, teamMembers } from '../utils/sampleData.js'
 
 const taskFilters = ['All tasks', 'To do', 'In progress', 'Done']
 
@@ -16,7 +16,7 @@ export default function MyTasksPage({ title = 'My Tasks' }) {
   const [assigneeFilter, setAssigneeFilter] = useState('all')
 
   const visibleTasks = useMemo(() => tasks.filter((task) => {
-    const matchesText = task.title.toLowerCase().includes(search.toLowerCase())
+    const matchesText = matchesSearch(task.title, search)
     const matchesStatus = filter === 'All tasks' || task.status === filter
     const matchesProject = projectFilter === 'all' || task.projectId === projectFilter
     const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter

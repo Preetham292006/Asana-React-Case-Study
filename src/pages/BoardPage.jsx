@@ -3,6 +3,7 @@ import { ArrowDownUp, Plus } from 'lucide-react'
 import BoardTaskCard from '../components/BoardTaskCard.jsx'
 import useWorkspace from '../hooks/useWorkspace.js'
 import useTasksContext from '../hooks/useTasksContext.js'
+import { matchesSearch } from '../utils/sampleData.js'
 
 const columns = [
   { status: 'To do', title: 'To do', color: 'column-todo' },
@@ -15,7 +16,7 @@ export default function BoardPage() {
   const { search, openTaskDialog, setNotice } = useWorkspace()
   const [sortDescending, setSortDescending] = useState(true)
   const visibleTasks = useMemo(() => tasks
-    .filter((task) => task.title.toLowerCase().includes(search.toLowerCase()))
+    .filter((task) => matchesSearch(task.title, search))
     .sort((a, b) => sortDescending
       ? (b.dueDate || '').localeCompare(a.dueDate || '')
       : (a.dueDate || '').localeCompare(b.dueDate || '')), [search, sortDescending, tasks])

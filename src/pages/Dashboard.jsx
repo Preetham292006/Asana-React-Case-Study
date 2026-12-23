@@ -6,11 +6,12 @@ import ProjectCard from '../components/ProjectCard.jsx'
 import TaskCard from '../components/TaskCard.jsx'
 import useWorkspace from '../hooks/useWorkspace.js'
 import useTasksContext from '../hooks/useTasksContext.js'
+import { matchesSearch, normalizeSearch, toText } from '../utils/sampleData.js'
 
 export default function Dashboard() {
   const { tasks, projects, updateTasks, deleteProject } = useTasksContext()
   const { search, openTaskDialog, openProjectDialog, setNotice } = useWorkspace()
-  const searchQuery = search.toLowerCase()
+  const searchQuery = normalizeSearch(search)
   const [now] = useState(() => new Date())
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening'
   const today = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase()
@@ -21,11 +22,11 @@ export default function Dashboard() {
   }
   const progress = tasks.length ? Math.round((counts.completed / tasks.length) * 100) : 0
   const upcoming = useMemo(() => tasks
-    .filter((task) => task.status !== 'Done' && task.dueDate && `${task.title} ${task.assignee}`.toLowerCase().includes(searchQuery))
+    .filter((task) => task.status !== 'Done' && task.dueDate && matchesSearch(`${toText(task.title)} ${toText(task.assignee)}`, searchQuery))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 4), [searchQuery, tasks])
-  const recentTasks = tasks.filter((task) => (search || task.status !== 'Done') && task.title.toLowerCase().includes(searchQuery)).slice(0, 4)
-  const visibleProjects = projects.filter((project) => `${project.name} ${project.description}`.toLowerCase().includes(searchQuery)).slice(0, 3)
+  const recentTasks = tasks.filter((task) => (search || task.status !== 'Done') && matchesSearch(task.title, searchQuery)).slice(0, 4)
+  const visibleProjects = projects.filter((project) => matchesSearch(`${toText(project.name)} ${toText(project.description)}`, searchQuery)).slice(0, 3)
 
   function changeStatus(id, status) {
     updateTasks((current) => current.map((task) => task.id === id ? { ...task, status } : task))
@@ -111,8 +112,8 @@ export default function Dashboard() {
             {upcoming.map((task) => (
               <div className="deadline-item" key={task.id}>
                 <span className="deadline-date"><strong>{new Date(`${task.dueDate}T00:00:00`).getDate()}</strong><small>{new Date(`${task.dueDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short' })}</small></span>
-                <span className="deadline-copy"><strong>{task.title}</strong><small>{projects.find((project) => project.id === task.projectId)?.name || 'Workspace task'}</small></span>
-                <span className={`priority priority-${task.priority.toLowerCase()}`}><i />{task.priority}</span>
+                <span className="deadline-copy"><strong>{toText(task.title, 'Untitled task')}</strong><small>{projects.find((project) => project.id === task.projectId)?.name || 'Workspace task'}</small></span>
+                <span className={`priority priority-${toText(task.priority, 'Medium').toLowerCase()}`}><i />{toText(task.priority, 'Medium')}</span>
               </div>
             ))}
           </div> : <div className="empty-inline">No upcoming deadlines. You’re all caught up!</div>}

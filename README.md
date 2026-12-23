@@ -1,62 +1,43 @@
-# Asana Case Study
+# Asana React Case Study
 
-An independent educational React prototype for a Full Stack Development Lab case study about project and task management.
+A responsive React project and task management prototype featuring multi-view workflows, Kanban drag-and-drop, LocalStorage persistence, and real-time cross-tab sync.
 
-> **Academic prototype notice:** “Asana” is used here to identify the subject of the case study. This student project is independently implemented, is not an official Asana product, and is not affiliated with Asana. It uses original application code and assets; it does not represent Asana's actual source code or internal implementation.
+**Live Demo:** [https://asana-react-case-study.vercel.app](https://asana-react-case-study.vercel.app)
 
-## Features
+> **Note:** Built independently as an educational Full Stack Development case study. Not affiliated with or endorsed by Asana.
 
-- **Dashboard:** task totals, completion progress, projects, activity, and upcoming deadlines.
-- **My Tasks:** task creation, editing, deleting, status updates, and filtering/search.
-- **Projects:** project cards and details, project CRUD, team assignments, deadlines, and task-derived progress.
-- **List View:** searchable and filterable task list with status, priority, assignee, and project filters.
-- **Board View:** To do, In progress, and Completed columns; move tasks by drag-and-drop or status selector.
-- **Team and Settings:** sample team directory and browser-local notification preferences.
-- **Persistence and tab sync:** LocalStorage stores the workspace and BroadcastChannel synchronizes changes between open tabs, with a `storage` event listener as a fallback.
-- Responsive interface, confirmation prompts for destructive actions, and success messages.
+---
 
-Team members and initial activity use sample data. This prototype does not have a backend, authentication, cross-device collaboration, remote notifications, comments, or file attachments.
+## Key Features
 
-## Technologies
+- **Dashboard (`/`)** — Overview of task totals, completion progress, active projects, activity feed, and upcoming deadlines.
+- **My Tasks & List View (`/my-tasks`, `/list-view`)** — Full task CRUD (create, edit, delete, complete) with search and filters for status, priority, assignee, and project.
+- **Projects (`/projects`, `/projects/:projectId`)** — Project cards and dedicated detail pages with full project CRUD, team assignments, deadlines, and task-derived completion progress. Deleting a project preserves its tasks while clearing their project association.
+- **Kanban Board (`/board`)** — Three-column board (`To do`, `In progress`, `Done`) supporting drag-and-drop movement as well as accessible status dropdown selectors.
+- **Team Directory (`/team`)** — Searchable workspace member directory showing assigned and completed task counts derived from live workspace state.
+- **Settings (`/settings`)** — Browser-persisted notification preferences (`asana.preferences`) and a one-click option to restore starter sample tasks.
+- **Persistence & Real-Time Tab Sync** — Workspace state is saved to `localStorage` (`asana.workspace`) and synchronized across open browser tabs via `BroadcastChannel` with a `storage` event listener fallback.
+- **Defensive UI & UX Feedback** — Normalized text/search helpers (`toText`, `normalizeSearch`, `matchesSearch`), confirmation prompts for destructive actions, toast notices, and responsive layout across screen sizes.
 
-- React 19, JavaScript, and JSX
-- Vite
-- React Router
-- Lucide React
-- HTML5 and standard CSS
-- React Hooks and Context
-- LocalStorage, BroadcastChannel, and the browser `storage` event
+*Scope note: All team members, projects, tasks, and initial activity use client-side sample data. There is no backend server, authentication, or cross-device sync.*
 
-## Installation
+---
 
-Requirements: Node.js and npm versions supported by the installed Vite release, and a modern browser.
+## Tech Stack
 
-```bash
-npm install
-```
+- **Framework:** React 19 (JSX, Hooks, Context API)
+- **Routing:** React Router v7
+- **Build Tool:** Vite 8
+- **Icons:** Lucide React
+- **Styling:** Standard CSS3 (`App.css`, `index.css`)
+- **State Persistence & Sync:** `localStorage`, `BroadcastChannel`, `storage` event
+- **Linting:** Oxlint
 
-## Run the project
+---
 
-```bash
-npm run dev
-```
+## Architecture & Folder Structure
 
-Open the local URL displayed by Vite. Create and preview a production build with:
-
-```bash
-npm run build
-npm run preview
-```
-
-Run the configured lint check:
-
-```bash
-npm run lint
-```
-
-There is no automated test script configured; see the manual checklist in [CASE_STUDY_NOTES.md](./CASE_STUDY_NOTES.md).
-
-## Project folder structure
+State is managed centrally in `TasksContext` / `TasksProvider` via the `useTasks` hook and persisted through `src/utils/storage.js`. Page views share a shell layout (`AppLayout` + `Sidebar`) with route-driven navigation defined in `src/App.jsx`.
 
 ```text
 .
@@ -64,51 +45,73 @@ There is no automated test script configured; see the manual checklist in [CASE_
 │   ├── favicon.svg
 │   └── icons.svg
 ├── src/
-│   ├── assets/
 │   ├── components/
-│   │   ├── ActivityFeed.jsx
-│   │   ├── AppLayout.jsx
-│   │   ├── BoardTaskCard.jsx
-│   │   ├── ProjectCard.jsx
-│   │   ├── ProjectDialog.jsx
-│   │   ├── Sidebar.jsx
-│   │   ├── TaskCard.jsx
-│   │   └── TaskDialog.jsx
+│   │   ├── ActivityFeed.jsx      # Recent workspace activity stream
+│   │   ├── AppLayout.jsx         # Shared shell layout and header/search state
+│   │   ├── BoardTaskCard.jsx     # Draggable Kanban task card with quick actions
+│   │   ├── ProjectCard.jsx       # Project summary card with progress bar
+│   │   ├── ProjectDialog.jsx     # Create/edit project modal
+│   │   ├── Sidebar.jsx           # Responsive navigation sidebar
+│   │   ├── TaskCard.jsx          # List/detail task card with inline status toggle
+│   │   └── TaskDialog.jsx        # Create/edit task modal
 │   ├── context/
-│   │   ├── TasksContext.js
-│   │   └── TasksProvider.jsx
+│   │   ├── TasksContext.js       # React context definition
+│   │   └── TasksProvider.jsx     # Context provider wrapping useTasks
 │   ├── hooks/
-│   │   ├── useTasks.js
-│   │   ├── useTasksContext.js
-│   │   └── useWorkspace.js
+│   │   ├── useTasks.js           # Workspace state, CRUD actions, persistence & tab sync
+│   │   ├── useTasksContext.js    # Safe context consumer hook
+│   │   └── useWorkspace.js       # Outlet/workspace UI helper hook
 │   ├── pages/
-│   │   ├── BoardPage.jsx
-│   │   ├── Dashboard.jsx
-│   │   ├── MyTasksPage.jsx
-│   │   ├── ProjectsPage.jsx
-│   │   ├── SettingsPage.jsx
-│   │   └── TeamPage.jsx
+│   │   ├── BoardPage.jsx         # Kanban board view
+│   │   ├── Dashboard.jsx         # Executive overview & deadlines
+│   │   ├── MyTasksPage.jsx       # My Tasks & List View with filtering
+│   │   ├── ProjectsPage.jsx      # Project directory & project detail view
+│   │   ├── SettingsPage.jsx      # Notification preferences & data reset
+│   │   └── TeamPage.jsx          # Searchable team directory
 │   ├── utils/
-│   │   ├── sampleData.js
-│   │   └── storage.js
+│   │   ├── sampleData.js         # Seed data, date formatting & safe text/search helpers
+│   │   └── storage.js            # LocalStorage schema, loading & starter tasks
 │   ├── App.css
-│   ├── App.jsx
+│   ├── App.jsx                   # Route definitions
 │   ├── index.css
-│   └── main.jsx
-├── CASE_STUDY_NOTES.md
+│   └── main.jsx                  # Entry point
+├── CASE_STUDY_NOTES.md           # Detailed architecture notes & manual test checklist
 ├── index.html
 ├── package.json
 └── vite.config.js
 ```
 
-## Test real-time synchronization
+---
 
-1. Start the app using `npm run dev`.
-2. Open the same development URL in two tabs in the same browser profile.
-3. In one tab, create, edit, complete, move, or delete a task.
-4. Confirm the other tab updates without a refresh.
-5. Refresh a tab and confirm that the latest workspace remains saved.
+## Local Setup
 
-The tabs must share the same origin and browser profile. BroadcastChannel provides immediate tab messaging when available; the `storage` event provides a fallback. This does not synchronize between different devices or users.
+Requires Node.js and npm compatible with Vite 8.
 
-See [CASE_STUDY_NOTES.md](./CASE_STUDY_NOTES.md) for the architecture, implementation details, test methodology, and limitations.
+```bash
+# Install dependencies
+npm install
+
+# Start the development server
+npm run dev
+
+# Build for production
+npm run build
+```
+
+Additional useful commands:
+
+```bash
+# Preview the production build locally
+npm run preview
+
+# Run linter
+npm run lint
+```
+
+### Verify Real-Time Tab Sync
+
+1. Run `npm run dev` and open the local URL in two browser tabs in the same profile.
+2. Create, edit, move, complete, or delete a task in one tab.
+3. Confirm the second tab updates immediately without refreshing, and changes persist after reload.
+
+For deeper design notes and the manual testing checklist, see [CASE_STUDY_NOTES.md](./CASE_STUDY_NOTES.md).

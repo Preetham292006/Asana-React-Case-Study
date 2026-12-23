@@ -5,7 +5,7 @@ import ProjectCard from '../components/ProjectCard.jsx'
 import TaskCard from '../components/TaskCard.jsx'
 import useWorkspace from '../hooks/useWorkspace.js'
 import useTasksContext from '../hooks/useTasksContext.js'
-import { formatDate } from '../utils/sampleData.js'
+import { formatDate, matchesSearch, toText } from '../utils/sampleData.js'
 
 export default function ProjectsPage() {
   const { projectId } = useParams()
@@ -14,8 +14,8 @@ export default function ProjectsPage() {
   const navigate = useNavigate()
   const project = projects.find((item) => item.id === projectId)
 
-  const visibleProjects = useMemo(() => projects.filter((item) => `${item.name} ${item.description}`.toLowerCase().includes(search.toLowerCase())), [projects, search])
-  const projectTasks = useMemo(() => tasks.filter((task) => task.projectId === projectId && task.title.toLowerCase().includes(search.toLowerCase())), [projectId, search, tasks])
+  const visibleProjects = useMemo(() => projects.filter((item) => matchesSearch(`${toText(item.name)} ${toText(item.description)}`, search)), [projects, search])
+  const projectTasks = useMemo(() => tasks.filter((task) => task.projectId === projectId && matchesSearch(task.title, search)), [projectId, search, tasks])
 
   function changeStatus(id, status) {
     updateTasks((current) => current.map((task) => task.id === id ? { ...task, status } : task))
@@ -51,6 +51,9 @@ export default function ProjectsPage() {
 
   const completed = projectTasks.filter((task) => task.status === 'Done').length
   const progress = projectTasks.length ? Math.round((completed / projectTasks.length) * 100) : 0
+  const projectMembers = Array.isArray(project.members) ? project.members : []
+  const projectTitle = toText(project.name, 'Untitled project')
+  const projectSummary = toText(project.description)
 
   return (
     <div className="page-content">
@@ -59,16 +62,16 @@ export default function ProjectsPage() {
         <div className="project-detail-main">
           <span className={`project-icon ${project.color}`}><span /></span>
           <span className="eyebrow">PROJECT OVERVIEW</span>
-          <h1>{project.name}</h1>
-          <p>{project.description}</p>
-          <div className="project-detail-meta"><span><CalendarDays size={15} />Due {formatDate(project.deadline)}</span><span><Users2 size={15} />{project.members.length} members</span><span><CheckCircle2 size={15} />{projectTasks.length} tasks</span></div>
+          <h1>{projectTitle}</h1>
+          <p>{projectSummary}</p>
+          <div className="project-detail-meta"><span><CalendarDays size={15} />Due {formatDate(project.deadline)}</span><span><Users2 size={15} />{projectMembers.length} members</span><span><CheckCircle2 size={15} />{projectTasks.length} tasks</span></div>
         </div>
         <div className="project-detail-actions">
           <button className="button button-secondary" onClick={() => openProjectDialog(project)}><Pencil size={14} />Edit project</button>
           <button className="button button-secondary danger-button" onClick={() => removeProject(project)}><Trash2 size={14} />Delete</button>
         </div>
         <div className="detail-progress"><div className="progress-ring" style={{ '--progress': `${progress}%` }}><div><strong>{progress}%</strong><small>complete</small></div></div><span>Project progress</span></div>
-        <div className="project-detail-team">{project.members.map((name) => <span key={name} title={name}>{name.split(' ').map((part) => part[0]).join('')}</span>)}</div>
+        <div className="project-detail-team">{projectMembers.map((name) => <span key={name} title={name}>{toText(name).split(' ').map((part) => part[0]).join('')}</span>)}</div>
       </section>
       <section className="dashboard-section project-task-section">
         <div className="section-heading"><div><h2>Project tasks <span className="task-count">{projectTasks.length}</span></h2><p>Track progress and keep the momentum going.</p></div><button className="button button-primary" onClick={() => openTaskDialog({ projectId: project.id })}><Plus size={15} />Add task</button></div>
